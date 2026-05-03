@@ -3,6 +3,7 @@ package ru.hogwarts.school.controller;
 
 import org.springframework.web.bind.annotation.*;
 import ru.hogwarts.school.model.Faculty;
+import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.service.FacultyService;
 
 import java.util.List;
@@ -39,5 +40,16 @@ public class FacultyController {
     @GetMapping("/filter")
     public List<Faculty> getFacultiesByColor(@RequestParam String color) {
         return facultyService.getFacultiesByColor(color);
+    }
+    @GetMapping("/search")
+    public List<Faculty> getFacultiesByNameOrColor(
+            @RequestParam String name,
+            @RequestParam String color) {
+        return facultyService.getFacultiesByNameOrColor(name, color);
+    }
+
+    @GetMapping("/{id}/students")
+    public List<Student> getFacultyStudents(@PathVariable Long id) {
+        return facultyService.getFacultyStudents(id);
     }
 }
