@@ -1,5 +1,6 @@
 package ru.hogwarts.school.service;
 
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
@@ -45,6 +46,7 @@ public class StudentService {
     public Faculty getStudentFaculty(Long studentId) {
         Student student = studentRepository.findById(studentId).orElse(null);
         if (student != null) {
+            Hibernate.initialize(student.getFaculty());
             return student.getFaculty();
         }
         return null;
