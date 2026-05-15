@@ -44,7 +44,7 @@ public class StudentControllerTestRestTemplateTest {
         studentRepository.deleteAll();
     }
 
-    // ✅ 1. POST /student - создание студента
+
     @Test
     void createStudent_ShouldReturnCreatedStudent() {
         // given
@@ -65,7 +65,7 @@ public class StudentControllerTestRestTemplateTest {
         assertThat(response.getBody().getAge()).isEqualTo(11);
     }
 
-    // ✅ 2. GET /student/{id} - получение студента по ID (позитивный кейс)
+
     @Test
     void getStudentById_WhenStudentExists_ShouldReturnStudent() {
         // given
@@ -84,7 +84,7 @@ public class StudentControllerTestRestTemplateTest {
         assertThat(response.getBody().getAge()).isEqualTo(12);
     }
 
-    // ✅ 3. GET /student/{id} - негативный кейс (404)
+
     @Test
     void getStudentById_WhenStudentDoesNotExist_ShouldReturn404() {
         // when
@@ -98,7 +98,7 @@ public class StudentControllerTestRestTemplateTest {
         assertThat(response.getBody()).isNull();
     }
 
-    // ✅ 4. PUT /student - обновление студента
+
     @Test
     void updateStudent_ShouldReturnUpdatedStudent() {
         // given
@@ -122,7 +122,7 @@ public class StudentControllerTestRestTemplateTest {
         assertThat(response.getBody().getAge()).isEqualTo(12);
     }
 
-    // ✅ 5. DELETE /student/{id} - удаление студента
+
     @Test
     void deleteStudent_ShouldRemoveStudent() {
         // given
@@ -141,7 +141,7 @@ public class StudentControllerTestRestTemplateTest {
         assertThat(studentRepository.findById(saved.getId())).isEmpty();
     }
 
-    // ✅ 6. GET /student/filter?age= - фильтрация по возрасту
+
     @Test
     void getStudentsByAge_ShouldReturnFilteredStudents() {
         // given
@@ -163,7 +163,7 @@ public class StudentControllerTestRestTemplateTest {
         assertThat(response.getBody()).allMatch(s -> s.getAge() == 11);
     }
 
-    // ✅ 7. GET /student/age-between - фильтрация по диапазону
+
     @Test
     void getStudentsByAgeBetween_ShouldReturnFilteredStudents() {
         // given

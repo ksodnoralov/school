@@ -43,7 +43,7 @@ public class FacultyControllerTestRestTemplateTest {
         facultyRepository.deleteAll();
     }
 
-    // ✅ 1. POST /faculty - создание факультета
+
     @Test
     void createFaculty_ShouldReturnCreatedFaculty() {
         // given
@@ -60,7 +60,7 @@ public class FacultyControllerTestRestTemplateTest {
         assertThat(response.getBody().getColor()).isEqualTo("red");
     }
 
-    // ✅ 2. GET /faculty/{id} - позитивный кейс
+
     @Test
     void getFacultyById_WhenExists_ShouldReturnFaculty() {
         // given
@@ -78,7 +78,7 @@ public class FacultyControllerTestRestTemplateTest {
         assertThat(response.getBody().getName()).isEqualTo("Slytherin");
     }
 
-    // ✅ 3. GET /faculty/{id} - негативный кейс (404)
+
     @Test
     void getFacultyById_WhenNotExists_ShouldReturn404() {
         // when
@@ -89,7 +89,7 @@ public class FacultyControllerTestRestTemplateTest {
         assertThat(response.getBody()).isNull();
     }
 
-    // ✅ 4. PUT /faculty - обновление
+
     @Test
     void updateFaculty_ShouldReturnUpdatedFaculty() {
         // given
@@ -113,7 +113,7 @@ public class FacultyControllerTestRestTemplateTest {
         assertThat(response.getBody().getColor()).isEqualTo("gold");
     }
 
-    // ✅ 5. DELETE /faculty/{id}
+
     @Test
     void deleteFaculty_ShouldRemoveFaculty() {
         // given
@@ -132,7 +132,7 @@ public class FacultyControllerTestRestTemplateTest {
         assertThat(facultyRepository.findById(saved.getId())).isEmpty();
     }
 
-    // ✅ 6. GET /faculty/filter?color=
+
     @Test
     void getFacultiesByColor_ShouldReturnFiltered() {
         // given
@@ -154,7 +154,7 @@ public class FacultyControllerTestRestTemplateTest {
         assertThat(response.getBody().get(0).getName()).isEqualTo("Gryffindor");
     }
 
-    // ✅ 7. GET /faculty/search?name=&color=
+
     @Test
     void searchFacultiesByNameOrColor_ShouldReturnFiltered() {
         // given
