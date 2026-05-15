@@ -27,6 +27,12 @@ public class Faculty {
         this.color = color;
     }
 
+    public Faculty(Long id, String name, String color) {
+        this.id = id != null ? id : 0;
+        this.name = name;
+        this.color = color;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o)
