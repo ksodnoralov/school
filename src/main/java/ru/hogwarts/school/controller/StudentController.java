@@ -58,4 +58,26 @@ public class StudentController {
     public Faculty getStudentFaculty(@PathVariable Long id) {
         return studentService.getStudentFaculty(id);
     }
+
+
+    @GetMapping("/count")
+    public ResponseEntity<Long> getTotalStudentsCount() {
+        long count = studentService.getTotalStudentsCount();
+        return ResponseEntity.ok(count);
+    }
+
+
+    @GetMapping("/average-age")
+    public ResponseEntity<Double> getAverageStudentAge() {
+        double avg = studentService.getAverageStudentAge();
+        return ResponseEntity.ok(avg);
+    }
+
+
+    @GetMapping("/last-five")
+    public ResponseEntity<List<Student>> getLastFiveStudents() {
+        List<Student> students = studentService.getLastFiveStudents();
+        return ResponseEntity.ok(students);
+    }
+
 }

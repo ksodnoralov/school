@@ -66,4 +66,18 @@ public class StudentService {
             studentRepository.save(student);
         }
     }
+
+    public long getTotalStudentsCount() {
+        return studentRepository.getTotalStudentsCount();
+    }
+
+    public double getAverageStudentAge() {
+        Double avg = studentRepository.getAverageStudentAge();
+        return avg != null ? avg : 0.0;
+    }
+
+    public List<Student> getLastFiveStudents() {
+        return studentRepository.getLastFiveStudents();
+    }
+
 }
