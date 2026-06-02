@@ -1,16 +1,34 @@
 package ru.hogwarts.school.model;
 
+import jakarta.persistence.*;
+
+import java.util.List;
 import java.util.Objects;
 
+@Entity
 public class Faculty {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-    private String name, color;
+
+    private String name;
+    private String color;
+
+    @OneToMany(mappedBy = "faculty", fetch = FetchType.LAZY)
+    private List<Student> students;
 
     public Faculty() {
     }
 
     public Faculty(long id, String name, String color) {
         this.id = id;
+        this.name = name;
+        this.color = color;
+    }
+
+    public Faculty(Long id, String name, String color) {
+        this.id = id != null ? id : 0;
         this.name = name;
         this.color = color;
     }
@@ -61,5 +79,13 @@ public class Faculty {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public List<Student> getStudents() {
+        return students;
+    }
+
+    public void setStudents(List<Student> students) {
+        this.students = students;
     }
 }
