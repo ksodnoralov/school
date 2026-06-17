@@ -1,43 +1,140 @@
 package ru.hogwarts.school.service;
 
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import org.hibernate.Hibernate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ru.hogwarts.school.model.Avatar;
+import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
-
-import java.util.HashMap;
+import ru.hogwarts.school.repository.FacultyRepository;
+import ru.hogwarts.school.repository.StudentRepository;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
+@Transactional
 public class StudentService {
-    private final Map<Long, Student> students = new HashMap<>();
-    private long nextId = 1;
+
+    private static final Logger logger = LoggerFactory.getLogger(StudentService.class);
+
+    private final StudentRepository studentRepository;
+    private final FacultyRepository facultyRepository;
+
+    @Value("${avatars.dir.path}")
+    private String avatarsDir;
+
+    public StudentService(StudentRepository studentRepository, FacultyRepository facultyRepository) {
+        this.studentRepository = studentRepository;
+        this.facultyRepository = facultyRepository;
+        logger.info("StudentService initialized with repositories");
+    }
 
     public Student createStudent(Student student) {
-        student.setId(nextId++);
-        students.put(student.getId(), student);
-        return student;
+        logger.info("Was invoked method for create student with name: {}", student.getName());
+        try {
+            Student saved = studentRepository.save(student);
+            logger.debug("Student successfully saved with id: {}", saved.getId());
+            return saved;
+        } catch (Exception e) {
+            logger.error("Failed to create student with name: {}", student.getName(), e);
+            throw e;
+        }
     }
 
     public Student getStudent(Long id) {
-        return students.get(id);
+        logger.info("Was invoked method for get student by id: {}", id);
+        return studentRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.error("Student with id {} not found", id);
+                    return new EntityNotFoundException("Student not found with id: " + id);
+                });
     }
 
     public Student updateStudent(Student student) {
-        if (!students.containsKey(student.getId())) {
-            return null;
+        logger.info("Was invoked method for update student with id: {}", student.getId());
+        if (student.getId() == 0) {
+            logger.warn("Attempt to update student without ID");
         }
-        students.put(student.getId(), student);
-        return student;
+        try {
+            Student updated = studentRepository.save(student);
+            logger.debug("Student successfully updated with id: {}", updated.getId());
+            return updated;
+        } catch (Exception e) {
+            logger.error("Failed to update student with id: {}", student.getId(), e);
+            throw e;
+        }
     }
 
     public void deleteStudent(Long id) {
-        students.remove(id);
+        logger.info("Was invoked method for delete student with id: {}", id);
+        if (!studentRepository.existsById(id)) {
+            logger.warn("Attempt to delete non-existent student with id: {}", id);
+        }
+        try {
+            studentRepository.deleteById(id);
+            logger.debug("Student with id {} successfully deleted", id);
+        } catch (Exception e) {
+            logger.error("Failed to delete student with id: {}", id, e);
+            throw e;
+        }
     }
 
     public List<Student> getStudentsByAge(int age) {
-        return students.values().stream()
-                .filter(student -> student.getAge() == age)
-                .collect(Collectors.toList());
+        logger.info("Was invoked method for get students by age: {}", age);
+        List<Student> students = studentRepository.findByAge(age);
+        logger.debug("Found {} students with age {}", students.size(), age);
+        return students;
+    }
+
+    public List<Student> getStudentsByAgeBetween(int min, int max) {
+        logger.info("Was invoked method for get students by age between {} and {}", min, max);
+        List<Student> students = studentRepository.findByAgeBetween(min, max);
+        logger.debug("Found {} students in age range [{}, {}]", students.size(), min, max);
+        return students;
+    }
+
+    public Faculty getStudentFaculty(Long studentId) {
+        logger.info("Was invoked method for get faculty by student id: {}", studentId);
+        Student student = getStudent(studentId);
+        Faculty faculty = student.getFaculty();
+        if (faculty == null) {
+            logger.warn("Student with id {} has no faculty", studentId);
+        } else {
+            logger.debug("Student {} has faculty: {}", studentId, faculty.getName());
+        }
+        return faculty;
+    }
+
+    public void setStudentAvatar(Long studentId, Avatar avatar) {
+        logger.info("Was invoked method for set avatar to student with id: {}", studentId);
+        Student student = getStudent(studentId);
+        student.setAvatar(avatar);
+        studentRepository.save(student);
+        logger.debug("Avatar set for student id: {}", studentId);
+    }
+
+    public long getTotalStudentsCount() {
+        logger.info("Was invoked method for get total students count");
+        long count = studentRepository.getTotalStudentsCount();
+        logger.debug("Total students count: {}", count);
+        return count;
+    }
+
+    public double getAverageStudentAge() {
+        logger.info("Was invoked method for get average student age");
+        Double avg = studentRepository.getAverageStudentAge();
+        double result = avg != null ? avg : 0.0;
+        logger.debug("Average student age: {}", result);
+        return result;
+    }
+
+    public List<Student> getLastFiveStudents() {
+        logger.info("Was invoked method for get last five students");
+        List<Student> students = studentRepository.getLastFiveStudents();
+        logger.debug("Last five students count: {}", students.size());
+        return students;
     }
 }
