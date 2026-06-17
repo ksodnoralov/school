@@ -12,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/student")
 public class StudentController {
+
     private final StudentService studentService;
 
     public StudentController(StudentService studentService) {
@@ -24,12 +25,8 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudent(@PathVariable Long id) {
-        Student student = studentService.getStudent(id);
-        if (student == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(student);
+    public Student getStudent(@PathVariable Long id) {
+        return studentService.getStudent(id);
     }
 
     @PutMapping
@@ -61,23 +58,19 @@ public class StudentController {
 
 
     @GetMapping("/count")
-    public ResponseEntity<Long> getTotalStudentsCount() {
-        long count = studentService.getTotalStudentsCount();
-        return ResponseEntity.ok(count);
+    public long getTotalStudentsCount() {
+        return studentService.getTotalStudentsCount();
     }
 
 
     @GetMapping("/average-age")
-    public ResponseEntity<Double> getAverageStudentAge() {
-        double avg = studentService.getAverageStudentAge();
-        return ResponseEntity.ok(avg);
+    public double getAverageStudentAge() {
+        return studentService.getAverageStudentAge();
     }
 
 
     @GetMapping("/last-five")
-    public ResponseEntity<List<Student>> getLastFiveStudents() {
-        List<Student> students = studentService.getLastFiveStudents();
-        return ResponseEntity.ok(students);
+    public List<Student> getLastFiveStudents() {
+        return studentService.getLastFiveStudents();
     }
-
 }

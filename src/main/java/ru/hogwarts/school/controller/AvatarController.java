@@ -24,22 +24,16 @@ public class AvatarController {
 
 
     @PostMapping(value = "/{studentId}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<String> uploadAvatar(
+    public String uploadAvatar(
             @PathVariable Long studentId,
-            @RequestParam MultipartFile avatar) {
+            @RequestParam MultipartFile avatar) throws IOException {
 
-        if (avatar.getSize() > 1024 * 300) { // 300KB лимит
-            return ResponseEntity.badRequest().body("File is too big. Max size: 300KB");
+        if (avatar.getSize() > 1024 * 300) {
+            return "File is too big. Max size: 300KB";
         }
 
-        try {
-            avatarService.uploadAvatar(studentId, avatar);
-            return ResponseEntity.ok("Avatar uploaded successfully");
-        } catch (IOException e) {
-            return ResponseEntity.internalServerError().body("Failed to upload avatar: " + e.getMessage());
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        avatarService.uploadAvatar(studentId, avatar);
+        return "Avatar uploaded successfully";
     }
 
 
@@ -62,22 +56,14 @@ public class AvatarController {
             @PathVariable Long studentId,
             HttpServletResponse response) throws IOException {
 
-        var avatar = avatarService.getAvatarFromDb(studentId);
-
-        response.setContentType(avatar.getMediaType());
-        response.setContentLength((int) avatar.getFileSize());
-        response.setStatus(HttpStatus.OK.value());
-
         avatarService.writeAvatarToResponse(studentId, response);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<Page<Avatar>> getAllAvatars(
+    public Page<Avatar> getAllAvatars(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Page<Avatar> avatars = avatarService.getAllAvatars(page, size);
-        return ResponseEntity.ok(avatars);
+        return avatarService.getAllAvatars(page, size);
     }
-
 }

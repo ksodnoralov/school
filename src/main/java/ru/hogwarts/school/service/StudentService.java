@@ -1,5 +1,6 @@
 package ru.hogwarts.school.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,13 +46,11 @@ public class StudentService {
 
     public Student getStudent(Long id) {
         logger.info("Was invoked method for get student by id: {}", id);
-        Student student = studentRepository.findById(id).orElse(null);
-        if (student == null) {
-            logger.warn("Student with id {} not found", id);
-        } else {
-            logger.debug("Student found: {} with name: {}", id, student.getName());
-        }
-        return student;
+        return studentRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.error("Student with id {} not found", id);
+                    return new EntityNotFoundException("Student not found with id: " + id);
+                });
     }
 
     public Student updateStudent(Student student) {
@@ -99,11 +98,7 @@ public class StudentService {
 
     public Faculty getStudentFaculty(Long studentId) {
         logger.info("Was invoked method for get faculty by student id: {}", studentId);
-        Student student = studentRepository.findById(studentId).orElse(null);
-        if (student == null) {
-            logger.warn("Student with id {} not found for faculty retrieval", studentId);
-            return null;
-        }
+        Student student = getStudent(studentId);
         Faculty faculty = student.getFaculty();
         if (faculty == null) {
             logger.warn("Student with id {} has no faculty", studentId);
@@ -116,13 +111,9 @@ public class StudentService {
     public void setStudentAvatar(Long studentId, Avatar avatar) {
         logger.info("Was invoked method for set avatar to student with id: {}", studentId);
         Student student = getStudent(studentId);
-        if (student != null) {
-            student.setAvatar(avatar);
-            studentRepository.save(student);
-            logger.debug("Avatar set for student id: {}", studentId);
-        } else {
-            logger.warn("Cannot set avatar - student with id {} not found", studentId);
-        }
+        student.setAvatar(avatar);
+        studentRepository.save(student);
+        logger.debug("Avatar set for student id: {}", studentId);
     }
 
     public long getTotalStudentsCount() {
@@ -146,5 +137,4 @@ public class StudentService {
         logger.debug("Last five students count: {}", students.size());
         return students;
     }
-
 }

@@ -1,5 +1,6 @@
 package ru.hogwarts.school.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import ru.hogwarts.school.model.Faculty;
@@ -41,13 +42,11 @@ public class FacultyService {
 
     public Faculty getFaculty(Long id) {
             logger.info("Was invoked method for get faculty by id: {}", id);
-            Faculty faculty = facultyRepository.findById(id).orElse(null);
-            if (faculty == null) {
-                logger.warn("Faculty with id {} not found", id);
-            } else {
-                logger.debug("Faculty found: {} with color: {}", faculty.getName(), faculty.getColor());
-            }
-            return faculty;
+        return facultyRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.error("Faculty with id {} not found", id);
+                    return new EntityNotFoundException("Faculty not found with id: " + id);
+                });
         }
 
     public Faculty updateFaculty (Faculty faculty) {
@@ -94,15 +93,11 @@ public class FacultyService {
         }
 
     public List<Student> getFacultyStudents(Long facultyId) {
-            logger.info("Was invoked method for get students by faculty id: {}", facultyId);
-            Faculty faculty = facultyRepository.findById(facultyId).orElse(null);
-            if (faculty == null) {
-                logger.warn("Faculty with id {} not found", facultyId);
-                return List.of();
-            }
-            Hibernate.initialize(faculty.getStudents());
-            List<Student> students = faculty.getStudents();
-            logger.debug("Faculty {} has {} students", faculty.getName(), students.size());
-            return students;
+        logger.info("Was invoked method for get students by faculty id: {}", facultyId);
+        Faculty faculty = getFaculty(facultyId);
+        Hibernate.initialize(faculty.getStudents());
+        List<Student> students = faculty.getStudents();
+        logger.debug("Faculty {} has {} students", faculty.getName(), students.size());
+        return students;
         }
 }
