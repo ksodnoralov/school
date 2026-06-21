@@ -11,6 +11,8 @@ import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repository.FacultyRepository;
 import ru.hogwarts.school.repository.StudentRepository;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -136,5 +138,32 @@ public class StudentService {
         List<Student> students = studentRepository.getLastFiveStudents();
         logger.debug("Last five students count: {}", students.size());
         return students;
+    }
+
+    public List<String> getStudentNamesStartingWithA() {
+        logger.info("Was invoked method for get student names starting with 'A'");
+
+        List<String> names = studentRepository.findAll().stream()
+                .map(Student::getName)
+                .filter(name -> name != null && !name.isEmpty())
+                .map(String::toUpperCase)
+                .filter(name -> name.startsWith("A"))
+                .sorted()
+                .collect(Collectors.toList());
+
+        logger.debug("Found {} names starting with 'A'", names.size());
+        return names;
+    }
+
+    public double getAverageStudentAgeStream() {
+        logger.info("Was invoked method for get average student age using Stream API");
+
+        double avg = studentRepository.findAll().stream()
+                .mapToInt(Student::getAge)
+                .average()
+                .orElse(0.0);
+
+        logger.debug("Average student age: {}", avg);
+        return avg;
     }
 }

@@ -10,6 +10,7 @@ import ru.hogwarts.school.repository.StudentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.List;
+import java.util.Comparator;
 
 
 
@@ -100,4 +101,18 @@ public class FacultyService {
         logger.debug("Faculty {} has {} students", faculty.getName(), students.size());
         return students;
         }
+
+    public String getLongestFacultyName() {
+        logger.info("Was invoked method for get longest faculty name");
+
+        String longestName = facultyRepository.findAll().stream()
+                .map(Faculty::getName)                           // Получаем названия
+                .filter(name -> name != null && !name.isEmpty())
+                .max(Comparator.comparingInt(String::length))    // Находим максимальное по длине
+                .orElse("No faculties found");                   // Если факультетов нет
+
+        logger.debug("Longest faculty name: {}", longestName);
+        return longestName;
+    }
+
 }
