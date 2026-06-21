@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - includeAll:
+      path: liquibase/migrations
+      relativeToChangelogFile: false
