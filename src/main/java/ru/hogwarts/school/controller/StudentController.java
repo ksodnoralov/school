@@ -84,4 +84,14 @@ public class StudentController {
         return studentService.getAverageStudentAgeStream();
     }
 
+    @GetMapping("/students/print-parallel")
+    public void printStudentsParallel() {
+        studentService.printStudentsParallel();
+    }
+
+    @GetMapping("/students/print-synchronized")
+    public void printStudentsSynchronized() {
+        studentService.printStudentsSynchronized();
+    }
+
 }

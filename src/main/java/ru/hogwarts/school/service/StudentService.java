@@ -166,4 +166,109 @@ public class StudentService {
         logger.debug("Average student age: {}", avg);
         return avg;
     }
+
+    public void printStudentsParallel() {
+        logger.info("Was invoked method for print students parallel (without synchronization)");
+
+        List<Student> students = studentRepository.findAll();
+
+
+        if (students.size() < 6) {
+            logger.warn("Not enough students for parallel print. Need at least 6, found: {}", students.size());
+            System.out.println("Not enough students. Need at least 6.");
+            return;
+        }
+
+
+        List<String> names = students.stream()
+                .map(Student::getName)
+                .limit(6)
+                .toList();
+
+        System.out.println("=== Parallel Print (without synchronization) ===");
+
+        System.out.println("Main thread: " + names.get(0));
+        System.out.println("Main thread: " + names.get(1));
+
+
+        Thread thread1 = new Thread(() -> {
+            System.out.println("Thread-1: " + names.get(2));
+            System.out.println("Thread-1: " + names.get(3));
+        });
+
+
+        Thread thread2 = new Thread(() -> {
+            System.out.println("Thread-2: " + names.get(4));
+            System.out.println("Thread-2: " + names.get(5));
+        });
+
+
+        thread1.start();
+        thread2.start();
+
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted", e);
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println("=== Parallel Print Completed ===");
+    }
+
+    public void printStudentsSynchronized() {
+        logger.info("Was invoked method for print students synchronized");
+
+        List<Student> students = studentRepository.findAll();
+
+        if (students.size() < 6) {
+            logger.warn("Not enough students for synchronized print. Need at least 6, found: {}", students.size());
+            System.out.println("Not enough students. Need at least 6.");
+            return;
+        }
+
+        List<String> names = students.stream()
+                .map(Student::getName)
+                .limit(6)
+                .toList();
+
+        System.out.println("=== Synchronized Print ===");
+
+        printNameSynchronized("Main thread: " + names.get(0));
+        printNameSynchronized("Main thread: " + names.get(1));
+
+
+        Thread thread1 = new Thread(() -> {
+            printNameSynchronized("Thread-1: " + names.get(2));
+            printNameSynchronized("Thread-1: " + names.get(3));
+        });
+
+
+        Thread thread2 = new Thread(() -> {
+            printNameSynchronized("Thread-2: " + names.get(4));
+            printNameSynchronized("Thread-2: " + names.get(5));
+        });
+
+
+        thread1.start();
+        thread2.start();
+
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted", e);
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println("=== Synchronized Print Completed ===");
+    }
+
+    private synchronized void printNameSynchronized(String message) {
+        System.out.println(message);
+    }
+
 }
